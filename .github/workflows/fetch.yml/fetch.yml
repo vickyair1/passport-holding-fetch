@@ -1,0 +1,22 @@
+name: fetch
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch holding message
+        env:
+          MF_KEY: ${{ secrets.MF_KEY }}
+        run: |
+          curl -s -X POST "https://make.fun/api/competitions/u-zainu-mutaqin-agentquest-passport-pictures-badge-b90a1312/holding-message" -H "x-api-key: $MF_KEY" -H 'Content-Type: application/json' -d '{"wallet":"0x5E91b2ba06372C2AFB0fCdaD7a42c23BA424a8EE","item":"1721"}' > holding-message.json
+          cat holding-message.json
+      - name: commit result
+        run: |
+          git config user.name "vickyair1"
+          git config user.email "vickyair1@users.noreply.github.com"
+          git add holding-message.json
+          git commit -m "holding message" || echo "no change"
+          git push
